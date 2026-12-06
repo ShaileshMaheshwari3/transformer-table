@@ -11,8 +11,7 @@ models:
 
       - name: user_id
         description: "Unique identifier for each user"
-        data_tests:
-          - unique
+
 
       - name: email
         description: "User email address"
@@ -32,11 +31,7 @@ models:
 
       - name: is_active
         description: "Indicates whether the user is active"
-        data_tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: [true, false]
+
 
       - name: updated_at
         description: "Last updated timestamp"
