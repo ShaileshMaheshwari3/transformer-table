@@ -2,9 +2,7 @@
 SELECT
     user_id,
     email,
-    signup_date,
-    birth_date
-
+    signup_date
 FROM {{ ref('stg_netflix__users') }}
 
 WHERE
