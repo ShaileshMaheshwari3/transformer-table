@@ -18,7 +18,7 @@ models:
         data_tests:
           - not_null
 
-      - name: full_name
+      - name: user_full_name
         description: "Full name of the user"
         data_tests:
           - not_null
