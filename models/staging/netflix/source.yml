@@ -6,7 +6,7 @@ sources:
     database: DEV_RAW_DB
     schema: NETFLIX
 
-    description: "Raw Netflix application data"
+    description: "Raw Netflix application data."
 
     tables:
       - name: users_raw
