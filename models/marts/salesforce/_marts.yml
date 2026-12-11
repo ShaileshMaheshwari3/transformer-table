@@ -1,0 +1,19 @@
+version: 2
+models:
+  - {name: dim_customer, columns: [{name: customer_key, data_tests: [unique, not_null]}, {name: customer_id, data_tests: [unique, not_null]}]}
+  - {name: dim_products,  columns: [{name: product_key,  data_tests: [unique, not_null]}]}
+  - {name: dim_stores,    columns: [{name: store_key,    data_tests: [unique, not_null]}]}
+  - name: fact_orders
+    data_tests:
+      - dbt_utils.expression_is_true: {arguments: {expression: 'total_paid >= 0'}}
+      - dbt_expectations.expect_table_row_count_to_be_between: {arguments: {min_value: 1000}}
+    columns:
+      - {name: order_id, data_tests: [unique, not_null]}
+      - name: payment_status
+        data_tests:
+          - accepted_values: {arguments: {values: ['PAID', 'PARTIAL', 'UNPAID', 'UNKNOWN']}}
+      - name: order_amount
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between: {arguments: {min_value: 0, max_value: 10000}, config: {severity: warn}}
+  - {name: fact_payments,   columns: [{name: payment_id, data_tests: [unique, not_null]}]}   # unique proves append did not duplicate
+  - {name: fact_web_events, columns: [{name: event_id,   data_tests: [unique, not_null]}]}
