@@ -1,0 +1,80 @@
+
+version: 2
+
+models:
+
+  - name: stg_salesforce_customers
+    description: "Cleaned and deduplicated Salesforce customer records."
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_name
+
+      - name: customer_email
+
+      - name: customer_phone
+
+  - name: stg_salesforce_products
+    description: "Cleaned and deduplicated Salesforce product records."
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_salesforce_orders
+    description: "Cleaned and deduplicated Salesforce order records."
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+          - relationships:
+              arguments:
+                to: ref('stg_salesforce_customers')
+                field: customer_id
+              config:
+                severity: warn
+
+  - name: stg_salesforce_payments
+    description: "Cleaned and deduplicated Salesforce payment records."
+    columns:
+      - name: payment_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_salesforce_orders')
+                field: order_id
+              config:
+                severity: warn
+
+  - name: stg_salesforce_events
+    description: "Cleaned and deduplicated Salesforce event records."
+    columns:
+      - name: event_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_salesforce_stores
+    description: "Cleaned and deduplicated Salesforce store records."
+    columns:
+      - name: store_id
+        data_tests:
+          - unique
+          - not_null

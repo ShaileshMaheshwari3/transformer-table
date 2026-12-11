@@ -1,0 +1,40 @@
+unit_tests:
+  - name: test_stg_customers_dedupe_and_clean
+    model: stg_salesforce_customers
+    given:
+      - input: source('salesforce', 'customers')
+        rows:
+          - {customer_id: 1, customer_name: '  Asha ', email: ' ASHA@EXAMPLE.COM ', phone: '+91-98765 43210', city: '  nagpur ', updated_at: '2026-11-01 10:00:00', _fivetran_synced: '2026-11-01 10:00:00', _fivetran_deleted: false}
+          - {customer_id: 1, customer_name: '  Asha ', email: ' ASHA@EXAMPLE.COM ', phone: '+91-98765 43210', city: 'Pune',      updated_at: '2026-11-02 10:00:00', _fivetran_synced: '2026-11-02 10:00:00', _fivetran_deleted: false}
+          - {customer_id: 2, customer_name: '   ', email: 'bad-email', phone: null, city: null, updated_at: '2026-11-01 10:00:00', _fivetran_synced: '2026-11-01 10:00:00', _fivetran_deleted: null}
+    expect:
+      rows:
+        - {customer_id: 1, customer_name: Asha,    customer_email: asha@example.com, customer_phone: '919876543210', customer_city: Pune, is_email_valid: true}
+        - {customer_id: 2, customer_name: UNKNOWN, customer_email: bad-email,        customer_phone: null,           customer_city: null, is_email_valid: false}
+
+  - name: test_orders_enriched_payment_status
+    model: int_orders_enriched
+    given:
+      - input: ref('order_status_lookup')
+        rows:
+          - {order_status: PLACED, status_sort: 1, is_open: true}
+      - input: ref('stg_salesforce_orders')
+        rows:
+          - {order_id: 1, customer_id: 10, store_id: 100, order_status: PLACED, order_amount: 1000, is_deleted: false, updated_at: '2026-11-01 10:00:00'}
+          - {order_id: 2, customer_id: 10, store_id: 100, order_status: PLACED, order_amount: 1000, is_deleted: false, updated_at: '2026-11-01 10:00:00'}
+          - {order_id: 3, customer_id: 10, store_id: 100, order_status: PLACED, order_amount: 1000, is_deleted: false, updated_at: '2026-11-01 10:00:00'}
+          - {order_id: 4, customer_id: 10, store_id: 100, order_status: PLACED, order_amount: null, is_deleted: false, updated_at: '2026-11-01 10:00:00'}
+      - input: ref('int_customers')
+        rows: [{customer_id: 10, customer_name: Customer_10, customer_city: Nagpur}]
+      - input: ref('int_stores')
+        rows: [{store_id: 100, store_name: Store_100, store_region: West}]
+      - input: ref('int_payments_by_order')
+        rows:
+          - {order_id: 1, payment_count: 1, total_paid: 1000, last_payment_updated_at: '2026-11-02 08:00:00'}
+          - {order_id: 2, payment_count: 1, total_paid: 400,  last_payment_updated_at: '2026-11-01 11:00:00'}
+    expect:
+      rows:
+        - {order_id: 1, payment_status: PAID,    last_changed_at: '2026-11-02 08:00:00'}
+        - {order_id: 2, payment_status: PARTIAL, last_changed_at: '2026-11-01 11:00:00'}
+        - {order_id: 3, payment_status: UNPAID,  last_changed_at: '2026-11-01 10:00:00'}
+        - {order_id: 4, payment_status: UNKNOWN, last_changed_at: '2026-11-01 10:00:00'}
